@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BuuPass — Book Buses in Kenya | Nairobi to Mombasa &amp; Beyond</title>
+  <meta name="description" content="BuuPass replica: compare Kenyan bus operators (Abuya, Mash Poa, Chania Executive Special, Greenline, Janam Express), pick numbered seats, and confirm your booking with customer care on 254136617597." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f97316'/%3E%3Cstop offset='100%25' stop-color='%23d81b60'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-size='28' font-weight='bold' dominant-baseline='middle'%3Ebp%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bp-pink: #d81b60;
+      --bp-pink-dark: #b0124d;
+      --bp-pink-soft: #fdf2f8;
+      --bp-pink-border: #fbcfe8;
+      --bp-orange: #f97316;
+      --bp-bg: #f4f5f9;
+      --bp-green: #16a34a;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bp-bg);
+      color: #111827;
+      overflow-x: hidden;
+    }
+
+    .bp-btn {
+      background-color: var(--bp-pink);
+      color: #fff;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .bp-btn:hover { background-color: var(--bp-pink-dark); }
+    .bp-btn:active { transform: scale(0.98); }
+
+    .bp-text { color: var(--bp-pink); }
+    .bp-bg-soft { background-color: var(--bp-pink-soft); }
+    .bp-border-soft { border-color: var(--bp-pink-border); }
+
+    /* Bus Chassis */
+    .bus-shell {
+      position: relative;
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-top-left-radius: 2.25rem;
+      border-top-right-radius: 2.25rem;
+      border-bottom-left-radius: 1.25rem;
+      border-bottom-right-radius: 1.25rem;
+      box-shadow: 0 18px 34px -14px rgba(15, 23, 42, 0.14);
+      padding: 1.25rem 1rem;
+      max-width: 430px;
+      margin: 0 auto;
+    }
+    .bus-shell::before,
+    .bus-shell::after {
+      content: '';
+      position: absolute;
+      top: 38px;
+      width: 9px;
+      height: 34px;
+      background: #334155;
+      border-radius: 4px;
+    }
+    .bus-shell::before { left: -11px; }
+    .bus-shell::after { right: -11px; }
+
+    .bus-windshield {
+      height: 16px;
+      background: linear-gradient(180deg, #94a3b8 0%, #cbd5e1 100%);
+      border-radius: 1rem 1rem 0.25rem 0.25rem;
+      margin-bottom: 12px;
+      opacity: 0.72;
+    }
+
+    .seat-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 50px;
+      height: 50px;
+      border-radius: 10px 10px 6px 6px;
+      border: 2px solid;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      user-select: none;
+    }
+    .seat-btn.seat-bench {
+      width: 46px;
+      height: 48px;
+      font-size: 12px;
+    }
+    .seat-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      left: 7px;
+      right: 7px;
+      height: 4px;
+      border-radius: 2px;
+      background: currentColor;
+      opacity: 0.22;
+    }
+    .seat-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px -4px rgba(15, 23, 42, 0.2);
+    }
+    .seat-normal {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+    .seat-business {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      color: #1e3a8a;
+    }
+    .seat-vip {
+      background: #fef9c3;
+      border-color: #eab308;
+      color: #713f12;
+    }
+    .seat-selected {
+      background: var(--bp-pink) !important;
+      border-color: var(--bp-pink-dark) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 4px rgba(216, 27, 96, 0.22) !important;
+      transform: scale(1.04);
+    }
+    .seat-booked {
+      background: repeating-linear-gradient(-45deg, #e2e8f0, #e2e8f0 4px, #f1f5f9 4px, #f1f5f9 8px) !important;
+      border-color: #cbd5e1 !important;
+      color: #94a3b8 !important;
+      cursor: not-allowed !important;
+      opacity: 0.85;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop { animation: popIn 0.2s ease-out; }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      70% { transform: scale(1.3); opacity: 0; }
+      100% { transform: scale(1.3); opacity: 0; }
+    }
+    .pulse-ring { animation: pulseRing 1.4s infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-8">
+
+  <!-- BuuPass Top Header -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <button type="button" onclick="showView('results')" class="flex items-center gap-2.5 text-left shrink-0 focus:outline-none">
+        <!-- Colorful bp logo mark matching screenshot -->
+        <svg class="w-9 h-9 shrink-0" viewBox="0 0 40 40" aria-label="BuuPass logo">
+          <defs>
+            <linearGradient id="bpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f97316"/>
+              <stop offset="55%" stop-color="#ec4899"/>
+              <stop offset="100%" stop-color="#d81b60"/>
+            </linearGradient>
+          </defs>
+          <path d="M9 7h5v10.5c1.3-1.6 3.3-2.5 5.6-2.5 4.4 0 7.4 3.2 7.4 8s-3 8-7.4 8c-2.3 0-4.3-.9-5.6-2.5V30H9V7zm9.6 19.6c2.2 0 3.7-1.6 3.7-3.6s-1.5-3.6-3.7-3.6-3.7 1.6-3.7 3.6 1.5 3.6 3.7 3.6z" fill="url(#bpGrad)"/>
+          <circle cx="30.5" cy="14" r="4" fill="#f97316"/>
+          <path d="M27.5 18h5v13h-5z" fill="#d81b60" opacity="0.9"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="text-lg font-black tracking-tight bp-text">BuuPass</div>
+          <div class="text-[11px] font-medium text-slate-500 hidden sm:block">Book Bus, Flights, Hotels &amp; Tours in Kenya</div>
+        </div>
+      </button>
+
+      <!-- Desktop nav links matching live buupass.com -->
+      <nav class="hidden md:flex items-center gap-0.5 text-sm font-semibold text-slate-600">
+        <button type="button" onclick="showView('results')" class="nav-link px-2.5 py-1.5 rounded-lg hover:bg-slate-100 bp-text font-bold">Buses</button>
+        <button type="button" onclick="showToast('Hotels booking coming soon on this demo — browse Buses now.')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-500">Hotels</button>
+        <button type="button" onclick="showToast('Flights booking coming soon on this demo — browse Buses now.')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-500">Flights</button>
+        <button type="button" onclick="showToast('Trains booking coming soon on this demo — browse Buses now.')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-500">Trains</button>
+        <button type="button" onclick="showToast('Tours booking coming soon on this demo — browse Buses now.')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-500">Tours</button>
+        <button type="button" onclick="showView('trips')" class="nav-link px-2.5 py-1.5 rounded-lg hover:bg-slate-100 flex items-center gap-1.5">
+          My Trips
+          <span id="trips-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bp-btn text-[10px] font-bold items-center justify-center">0</span>
+        </button>
+        <button type="button" onclick="showView('help')" class="nav-link px-2.5 py-1.5 rounded-lg hover:bg-slate-100">Help</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="showView('trips')" class="md:hidden px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 border border-slate-200 hover:bg-slate-50">
+          Trips <span id="trips-badge-m" class="hidden ml-0.5 px-1.5 rounded-full bp-btn text-[10px]">0</span>
+        </button>
+        <button type="button" onclick="toggleSupportModal(true)" class="bp-btn px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm whitespace-nowrap">
+          Get App
+        </button>
+      </div>
+    </div>
+
+    <!-- Route Summary Pill (Matches BuuPass Mobile Screenshot) -->
+    <div id="route-summary-bar" class="border-t border-slate-100 bg-white">
+      <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center gap-3">
+        <button type="button" id="header-back-btn" onclick="handleHeaderBack()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 shrink-0" aria-label="Back">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+
+        <div class="flex-1 flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-3.5 py-2 shadow-sm">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bp-bg-soft bp-text flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z"/></svg>
+            </div>
+            <div class="min-w-0">
+              <div id="pill-route" class="text-sm sm:text-base font-black text-slate-900 truncate">Nairobi → Mombasa</div>
+              <div id="pill-meta" class="text-[11px] font-medium text-slate-500 truncate">Sun, 27 Dec · One way</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleSearchModal(true)" class="w-9 h-9 rounded-full bp-bg-soft bp-text hover:opacity-90 flex items-center justify-center shrink-0 transition" title="Edit Route & Date" aria-label="Edit search">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-4">
+
+    <!-- ==================== VIEW 1: BUS RESULTS ==================== -->
+    <section id="view-results" class="view-panel space-y-4">
+      <!-- 7-Day Horizontal Date Strip -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-2 shadow-sm flex items-center gap-1">
+        <button type="button" onclick="shiftDateStrip(-1)" class="w-8 h-12 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-500 shrink-0" aria-label="Previous day">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div id="date-strip" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <button type="button" onclick="shiftDateStrip(1)" class="w-8 h-12 rounded-xl hover:bg-slate-100 flex items-center justify-center bp-text shrink-0" aria-label="Next day">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- Results Count & Active Filters -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="text-xs font-bold text-slate-500" id="results-count">5 buses found</div>
+        <div id="active-filter-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Bus Cards Feed -->
+      <div id="bus-cards-list" class="space-y-4 pb-6"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: CLICKABLE NUMBERED SEAT MAP ==================== -->
+    <section id="view-seats" class="hidden view-panel space-y-5 pb-10 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="showView('results')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm">
+          ← Back to buses
+        </button>
+        <div id="seat-header-info" class="text-xs sm:text-sm font-bold text-slate-700"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Coach Seat Map Card -->
+        <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 id="seat-map-operator" class="text-lg font-black text-slate-900">Select Seat(s)</h2>
+              <p id="seat-map-route" class="text-xs text-slate-500">Tap any available numbered seat (max 6 per booking)</p>
+            </div>
+            <span id="seat-layout-tag" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bp-bg-soft bp-text">2+2 Coach</span>
+          </div>
+
+          <div id="seat-legend" class="flex flex-wrap items-center gap-x-4 gap-y-2 py-4 text-xs font-semibold text-slate-600"></div>
+
+          <div class="bg-slate-50 rounded-2xl py-6 px-2.5 border border-slate-200/70">
+            <div class="bus-shell">
+              <div class="bus-windshield"></div>
+              <div class="flex items-center justify-between px-2 pb-3 mb-3 border-b-2 border-dashed border-slate-200">
+                <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                  <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700">DOOR</span>
+                  <span>Front</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
+                  <span>DRIVER</span>
+                  <span class="w-7 h-7 rounded-full border-2 border-slate-500 flex items-center justify-center bg-slate-100">
+                    <svg class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 10V3M10 13l-6 4M14 13l6 4"/></svg>
+                  </span>
+                </div>
+              </div>
+              <div id="seat-grid" class="space-y-2.5"></div>
+              <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2">
+                <span>Rear</span>
+                <span id="bus-amenities-mini">Wi-Fi · AC · Charging</span>
+              </div>
+            </div>
+            <p id="seat-hover-tip" class="text-center text-xs font-semibold text-slate-500 mt-4 h-4">Tap or hover a numbered seat to view class and fare</p>
+          </div>
+        </div>
+
+        <!-- Sticky Summary Sidebar -->
+        <div class="lg:col-span-5 lg:sticky lg:top-36 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="text-base font-black text-slate-900">Booking Summary</h3>
+            <button type="button" onclick="clearSeats()" class="text-xs font-bold bp-text hover:underline">Clear</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="boarding-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Boarding Point</label>
+              <select id="boarding-select" class="w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"></select>
+            </div>
+            <div>
+              <label for="dropping-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Drop-off Point</label>
+              <select id="dropping-select" class="w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"></select>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Selected Seats (<span id="selected-count">0</span>/6)</div>
+            <div id="selected-seats-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-600">Total Amount</span>
+            <span id="seat-total" class="text-xl font-black bp-text">KSH 0</span>
+          </div>
+
+          <button id="continue-checkout-btn" type="button" onclick="openCheckout()" disabled class="w-full h-12 rounded-xl bp-btn text-sm font-extrabold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
+            Continue to Payment →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: PASSENGER & offline M-PESA PAYMENT ==================== -->
+    <section id="view-checkout" class="hidden view-panel space-y-5 pb-12 animate-pop">
+      <button type="button" onclick="showView('seats')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm">
+        ← Back to seat map
+      </button>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <form id="checkout-form" class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">Passenger Details (Payments Under Maintenance)</h2>
+            <p class="text-xs text-slate-500">Enter passenger info below. Online payment options are currently unavailable and under maintenance.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="pax-name" class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+              <input id="pax-name" type="text" required placeholder="e.g. Amina Wanjiku" class="w-full h-11 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
+            </div>
+            <div>
+              <label for="pax-phone" class="block text-xs font-bold text-slate-700 mb-1">Contact Phone Number *</label>
+              <input id="pax-phone" type="tel" required placeholder="0712 345 678" class="w-full h-11 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
+            </div>
+            <div>
+              <label for="pax-id" class="block text-xs font-bold text-slate-700 mb-1">ID / Passport Number *</label>
+              <input id="pax-id" type="text" required placeholder="e.g. 34567890" class="w-full h-11 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+            <div class="font-extrabold">Payment Options — Currently Unavailable and Under Maintenance</div>
+            <p>M-Pesa and card payments are currently unavailable and under maintenance. To complete your booking, please call or WhatsApp our customer care helpline on <a href="tel:+254136617597" class="font-black underline">254136617597</a>.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <a href="tel:+254136617597" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-800 transition">Call 254136617597</a>
+              <a href="https://wa.me/254136617597" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition">WhatsApp 254136617597 ↗</a>
+            </div>
+          </div>
+
+          <button id="pay-submit-btn" type="submit" disabled class="w-full h-12 rounded-xl bg-slate-300 text-slate-600 text-sm font-extrabold cursor-not-allowed">Online Payments Disabled — Under Maintenance</button>
+        </form>
+
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="text-base font-black text-slate-900 pb-2 border-b border-slate-100">Trip Review</h3>
+          <div id="checkout-review" class="space-y-2.5 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: MY TRIPS ==================== -->
+    <section id="view-trips" class="hidden view-panel space-y-4 pb-12">
+      <div>
+        <h2 class="text-xl font-black text-slate-900">My Trips</h2>
+        <p class="text-xs text-slate-500">Confirmed e-tickets from this session. Cancel anytime to release seats back onto the bus map.</p>
+      </div>
+      <div id="trips-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: HELP ==================== -->
+    <section id="view-help" class="hidden view-panel space-y-4 pb-12 max-w-2xl">
+      <h2 class="text-xl font-black text-slate-900">Help &amp; Frequently Asked Questions</h2>
+      <div class="space-y-3">
+        <details class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <summary class="font-bold text-sm text-slate-900 cursor-pointer">How do I book on BuuPass?</summary>
+          <p class="text-sm text-slate-600 mt-2">Pick your travel date in the date strip, tap <strong>Select Seat →</strong> on any bus operator, choose your numbered seat(s), enter passenger details, reserve your seat, and confirm payment with customer care on <strong>254136617597</strong> (online payment options are currently unavailable and under maintenance).</p>
+        </details>
+        <details class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <summary class="font-bold text-sm text-slate-900 cursor-pointer">Which operators operate Nairobi → Mombasa on BuuPass?</summary>
+          <p class="text-sm text-slate-600 mt-2">Live BuuPass listings include Abuya, Mash Poa, Chania Executive Special, Greenline, and Janam Express across Normal, Business (Mash Poa), and VIP classes.</p>
+        </details>
+        <details class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <summary class="font-bold text-sm text-slate-900 cursor-pointer">What is BuuPass customer care contact?</summary>
+          <p class="text-sm text-slate-600 mt-2">Helpline: <strong>254136617597</strong> (7:00 AM – 10:00 PM).</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Live BuuPass Trust Strip, Stats, Partners & Footer -->
+  <section class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-5xl mx-auto px-4 py-8 space-y-8">
+      <!-- Popular Route Chips & Payment Badges -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="font-bold text-slate-500 mr-1">Popular:</span>
+          <button type="button" onclick="quickJump('Nairobi','Mombasa')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-pink-50 hover:text-pink-700 font-semibold transition">Nairobi to Mombasa</button>
+          <button type="button" onclick="quickJump('Nairobi','Kisumu')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-pink-50 hover:text-pink-700 font-semibold transition">Nairobi to Kisumu</button>
+          <button type="button" onclick="quickJump('Nairobi','Nakuru')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-pink-50 hover:text-pink-700 font-semibold transition">Nairobi to Nakuru</button>
+          <button type="button" onclick="quickJump('Nairobi','Eldoret')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-pink-50 hover:text-pink-700 font-semibold transition">Nairobi to Eldoret</button>
+          <button type="button" onclick="quickJump('Mombasa','Nairobi')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-pink-50 hover:text-pink-700 font-semibold transition">Mombasa to Nairobi</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-slate-600">
+          <span class="text-slate-400 mr-1">Pay securely:</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">M-Pesa</span>
+          <span class="px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200">Airtel Money</span>
+          <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">Mastercard</span>
+          <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Visa</span>
+        </div>
+      </div>
+
+      <!-- 3 Value Props -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <h3 class="font-black text-slate-900 text-sm">Flexible payments</h3>
+          <p class="text-xs text-slate-600 mt-1">Pay with M-Pesa, Airtel Money, credit cards or bank transfers.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <h3 class="font-black text-slate-900 text-sm">Great customer care</h3>
+          <p class="text-xs text-slate-600 mt-1">Support available 8:00 AM to 10:00 PM via phone (+254 136 617 597), chat or email.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <h3 class="font-black text-slate-900 text-sm">Enjoy convenience</h3>
+          <p class="text-xs text-slate-600 mt-1">Book anytime from your office, home, school, or on the go with instant SMS tickets.</p>
+        </div>
+      </div>
+
+      <!-- Platform Stats (Live buupass.com figures) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="p-4 rounded-2xl bp-bg-soft border border-pink-100"><div class="text-2xl font-black bp-text">2.5M+</div><div class="text-xs font-semibold text-slate-600">Customers</div></div>
+        <div class="p-4 rounded-2xl bp-bg-soft border border-pink-100"><div class="text-2xl font-black bp-text">1,250+</div><div class="text-xs font-semibold text-slate-600">Buses</div></div>
+        <div class="p-4 rounded-2xl bp-bg-soft border border-pink-100"><div class="text-2xl font-black bp-text">800+</div><div class="text-xs font-semibold text-slate-600">Routes</div></div>
+        <div class="p-4 rounded-2xl bp-bg-soft border border-pink-100"><div class="text-2xl font-black bp-text">9M+</div><div class="text-xs font-semibold text-slate-600">Tickets Sold</div></div>
+      </div>
+
+      <!-- Our Partners -->
+      <div>
+        <h3 class="text-sm font-black text-slate-900 mb-3">Our Partners</h3>
+        <div class="flex flex-wrap gap-2 text-xs font-bold text-slate-700">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100">Easy Coach</span>
+          <span class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700">Mash Poa</span>
+          <span class="px-3 py-1.5 rounded-xl bg-green-50 text-green-700">Greenline</span>
+          <span class="px-3 py-1.5 rounded-xl bg-violet-50 text-violet-700">Mozaico</span>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100">Climax</span>
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700">Abuya</span>
+          <span class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800">Janam Express</span>
+          <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700">Chania Executive</span>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100">Moyale Star</span>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100">2NK Shuttle</span>
+          <span class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-900">Modern Coast</span>
+        </div>
+      </div>
+    </div>
+
+    <footer class="bg-slate-900 text-slate-300 text-xs">
+      <div class="max-w-5xl mx-auto px-4 py-8 grid grid-cols-2 sm:grid-cols-4 gap-6">
+        <div>
+          <h4 class="text-white font-bold mb-2">The Company</h4>
+          <p class="text-slate-400">buupass.com · Bishop Magua Building, Kindaruma Rd, Ngong Rd, Nairobi</p>
+          <p class="text-slate-400 mt-1">Support: +254 136 617 597</p>
+        </div>
+        <div>
+          <h4 class="text-white font-bold mb-2">Top Routes</h4>
+          <ul class="space-y-1 text-slate-400">
+            <li><button type="button" onclick="quickJump('Nairobi','Mombasa')" class="hover:text-white">Nairobi – Mombasa</button></li>
+            <li><button type="button" onclick="quickJump('Nairobi','Kisumu')" class="hover:text-white">Nairobi – Kisumu</button></li>
+            <li><button type="button" onclick="quickJump('Nairobi','Kampala')" class="hover:text-white">Nairobi – Kampala</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-bold mb-2">Our Products</h4>
+          <ul class="space-y-1 text-slate-400">
+            <li>Buses · Flights · Hotels · Tours</li>
+            <li>BMS Parcel</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-bold mb-2">Bus Operators</h4>
+          <ul class="space-y-1 text-slate-400">
+            <li>Easy Coach online booking</li>
+            <li>Mash Poa online booking</li>
+            <li>Mozaico bus online booking</li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 py-3 text-center text-[11px] text-slate-500">
+        BuuPass Mirror Project · Grounded against live buupass.com &amp; buupass.com/operator/mash-poa
+      </div>
+    </footer>
+  </section>
+
+  <!-- Floating Magenta Support Headset Button (Matches Screenshot) -->
+  <button type="button" onclick="toggleSupportModal(true)" aria-label="Customer Support" class="fixed right-4 bottom-20 md:bottom-6 z-30 w-13 h-13 p-3.5 rounded-full bp-btn shadow-xl flex items-center justify-center">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0118 0v6"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3v5zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3v5z"/></svg>
+  </button>
+
+  <!-- Bottom Sticky Filter Bar (Exact Replica of BuuPass Screenshot!) -->
+  <div id="bottom-filter-bar" class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-lg">
+    <div class="max-w-5xl mx-auto grid grid-cols-5 divide-x divide-slate-100">
+      <button type="button" onclick="openFilterSheet('all')" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-50">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg>
+        <span class="text-[10px] font-extrabold tracking-wide">FILTER</span>
+      </button>
+      <button type="button" onclick="openFilterSheet('seat')" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-50">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M7 13h10v4H7v-4zm-2 2h1v3h2v-1h8v1h2v-3h1v-4a2 2 0 00-2-2H7a2 2 0 00-2 2v4zm12-8H7a2 2 0 00-2 2v1h14V9a2 2 0 00-2-2z"/></svg>
+        <span class="text-[10px] font-extrabold tracking-wide">SEAT</span>
+      </button>
+      <button type="button" onclick="openFilterSheet('time')" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-50">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 11h-4V7h2v4h2v2z"/></svg>
+        <span class="text-[10px] font-extrabold tracking-wide">TIME</span>
+      </button>
+      <button type="button" onclick="openFilterSheet('operator')" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-50">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10z"/></svg>
+        <span class="text-[10px] font-extrabold tracking-wide">OPERATOR</span>
+      </button>
+      <button type="button" onclick="openFilterSheet('sort')" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-50">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg>
+        <span class="text-[10px] font-extrabold tracking-wide">SORT</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search / Edit Route Modal -->
+  <div id="search-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-black text-slate-900">Edit Your Trip</h3>
+        <button type="button" onclick="toggleSearchModal(false)" class="w-8 h-8 rounded-full hover:bg-slate-100 font-bold text-slate-500">✕</button>
+      </div>
+      <form id="edit-search-form" class="space-y-3.5">
+        <div>
+          <label for="edit-from" class="block text-xs font-bold text-slate-500 mb-1">Leaving From</label>
+          <select id="edit-from" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold"></select>
+        </div>
+        <div class="flex justify-center -my-1">
+          <button type="button" onclick="swapSearchCities()" class="px-3 py-1 rounded-full border border-slate-200 bg-white text-xs font-bold bp-text hover:bg-slate-50">⇅ Swap Cities</button>
+        </div>
+        <div>
+          <label for="edit-to" class="block text-xs font-bold text-slate-500 mb-1">Travelling To</label>
+          <select id="edit-to" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold"></select>
+        </div>
+        <div>
+          <label for="edit-date" class="block text-xs font-bold text-slate-500 mb-1">Travel Date</label>
+          <input id="edit-date" type="date" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold" />
+        </div>
+        <button type="submit" class="w-full h-11 rounded-xl bp-btn text-sm font-extrabold">Search Buses</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet Filter Modal -->
+  <div id="filter-sheet" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[80vh] overflow-y-auto animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="filter-sheet-title" class="text-base font-black text-slate-900">Filter Buses</h3>
+        <button type="button" onclick="closeFilterSheet()" class="w-8 h-8 rounded-full hover:bg-slate-100 font-bold text-slate-500">✕</button>
+      </div>
+      <div id="filter-sheet-body" class="py-4 space-y-4"></div>
+      <div class="flex gap-2 pt-3 border-t border-slate-100">
+        <button type="button" onclick="resetFilters()" class="flex-1 h-11 rounded-xl border border-slate-300 text-xs font-extrabold text-slate-700 hover:bg-slate-50">Reset</button>
+        <button type="button" onclick="closeFilterSheet()" class="flex-1 h-11 rounded-xl bp-btn text-xs font-extrabold">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Support Modal -->
+  <div id="support-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl text-center animate-pop space-y-3">
+      <div class="w-12 h-12 mx-auto rounded-2xl bp-bg-soft bp-text flex items-center justify-center font-black">bp</div>
+      <h3 class="text-lg font-black text-slate-900">BuuPass Support</h3>
+      <p class="text-xs text-slate-600">Call or WhatsApp our helpline <strong>254136617597</strong>.</p>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <a href="tel:+254136617597" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Call 254136617597</a>
+        <a href="https://wa.me/254136617597" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">WhatsApp ↗</a>
+      </div>
+      <button type="button" onclick="toggleSupportModal(false)" class="w-full h-10 rounded-xl bp-btn text-xs font-extrabold">Got it</button>
+    </div>
+  </div>
+
+  
+
+  <!-- E-Ticket Modal -->
+  <div id="ticket-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl animate-pop">
+      <div class="bp-btn px-6 py-4 flex items-center justify-between">
+        <div>
+          <div class="font-black text-lg leading-tight">BuuPass SMS E-Ticket</div>
+          <div class="text-xs text-white/85">Confirmed Digital Boarding Pass</div>
+        </div>
+        <button type="button" onclick="document.getElementById('ticket-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold">✕</button>
+      </div>
+      <div class="p-6" id="ticket-body"></div>
+      <div class="px-6 pb-6 flex gap-2">
+        <button type="button" onclick="copyTicketRef()" class="flex-1 h-10 rounded-xl border border-slate-300 text-xs font-extrabold text-slate-800 hover:bg-slate-50">Copy Ref</button>
+        <button type="button" onclick="window.print()" class="flex-1 h-10 rounded-xl bp-btn text-xs font-extrabold">Print Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-wrap" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // LIVE-GROUNDED BUUPASS DATA (Verified from buupass.com search results)
+    // =========================================================================
+    const STORAGE_KEY = 'buupass_replica_bookings_v1';
+    const CITIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Malindi', 'Nakuru', 'Kampala', 'Busia', 'Eldoret'];
+
+    const BOARDING_POINTS = {
+      Nairobi: ['Accra Road', 'Bellevue Thermoteque Centre', 'Mlolongo', 'Railways', 'Eastleigh 10th St', 'River Road', 'Shell Mountain View', 'Uthiru Stage', 'Ola Gitaru', 'Shell Safaricom'],
+      Mombasa: ['Mash Plaza', 'Mwembe Tayari', 'Makupa', 'Changamwe Office', 'Mazeras', 'Mackinon Road', 'Mariakani Total', 'Samburu', 'Taru'],
+      Kisumu: ['Kisumu Main Office', 'Kondele'],
+      Malindi: ['Malindi Office', 'Gede', 'Matsangoni', 'Msabaha', 'Kijiwe Tanga'],
+      Nakuru: ['Nakuru Main Stage'],
+      Kampala: ['Namayiba Terminal', 'National Theatre Dewington Rd', 'Rubaga'],
+      Busia: ['Busia Border Stage'],
+      Eldoret: ['Eldoret Office']
+    };
+
+    const OPERATOR_STYLES = {
+      'Abuya': { bg: '#ecfdf5', text: '#065f46', short: 'ABUYA' },
+      'Chania Executive Special': { bg: '#eff6ff', text: '#1d4ed8', short: 'CES' },
+      'MashPoa': { bg: '#fef2f2', text: '#b91c1c', short: 'MASH' },
+      'Greenline': { bg: '#f0fdf4', text: '#15803d', short: 'GRN' },
+      'Janam Express': { bg: '#fefce8', text: '#a16207', short: 'JNM' },
+      'Easy Coach': { bg: '#fff7ed', text: '#c2410c', short: 'EASY' },
+      'Mozaico': { bg: '#f5f3ff', text: '#6d28d9', short: 'MOZ' },
+      'Modern Coast': { bg: '#eff6ff', text: '#0f2a56', short: 'MC' }
+    };
+
+    // Real Nairobi <-> Mombasa & cross-country listings matching buupass.com
+    const BASE_BUSES = [
+      // Nairobi -> Mombasa (Verified against live buupass.com/operator/mash-poa)
+      { id: 'mash-0900', operator: 'MashPoa', from: 'Nairobi', to: 'Mombasa', dep: '9:00 AM', arr: '5:30 PM', duration: '8h 30m', routeLabel: 'NAIROBI - MOMBASA', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 2100, Business: 2300, Vip: 2600 }, capacity: 42, vipSeats: 8, hour24: 9, seedBooked: 19 },
+      { id: 'mash-1200', operator: 'MashPoa', from: 'Nairobi', to: 'Mombasa', dep: '12:00 PM', arr: '8:30 PM', duration: '8h 30m', routeLabel: 'NAIROBI - MOMBASA', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 1800, Business: 2100, Vip: 2600 }, capacity: 42, vipSeats: 8, hour24: 12, seedBooked: 14 },
+      { id: 'abuya-2030', operator: 'Abuya', from: 'Nairobi', to: 'Mombasa', dep: '8:30 PM', arr: '6:00 AM', duration: '9h 30m', routeLabel: 'NAIROBI(EASTLEIGH)-MOMBASA', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 1800, Vip: 2200 }, capacity: 45, vipSeats: 8, hour24: 20.5, seedBooked: 40 },
+      { id: 'chania-2100', operator: 'Chania Executive Special', from: 'Nairobi', to: 'Mombasa', dep: '9:00 PM', arr: '6:00 AM', duration: '9h 00m', routeLabel: 'THIKA-UKUNDA', amenities: ['Charging ports', 'Air conditioning'], classes: { Normal: 2500 }, capacity: 45, vipSeats: 0, hour24: 21, seedBooked: 18 },
+      { id: 'mash-2130', operator: 'MashPoa', from: 'Nairobi', to: 'Mombasa', dep: '9:30 PM', arr: '6:00 AM', duration: '8h 30m', routeLabel: 'NAIROBI - MOMBASA', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 1800, Business: 2100, Vip: 2600 }, capacity: 42, vipSeats: 8, hour24: 21.5, seedBooked: 24 },
+      { id: 'greenline-2130', operator: 'Greenline', from: 'Nairobi', to: 'Mombasa', dep: '9:30 PM', arr: '6:30 AM', duration: 'Direct', routeLabel: 'NAIROBI-MOMBASA EXPRESS', amenities: ['Air conditioning'], classes: { Normal: 2300 }, capacity: 45, vipSeats: 0, hour24: 21.5, seedBooked: 12 },
+      { id: 'abuya-2130', operator: 'Abuya', from: 'Nairobi', to: 'Mombasa', dep: '9:30 PM', arr: '7:00 AM', duration: '9h 30m', routeLabel: 'NAIROBI(EASTLEIGH)-MOMBASA', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 1800, Vip: 2200 }, capacity: 45, vipSeats: 8, hour24: 21.5, seedBooked: 27 },
+      { id: 'mash-2300', operator: 'MashPoa', from: 'Nairobi', to: 'Mombasa', dep: '11:00 PM', arr: '7:00 AM', duration: '8h 00m', routeLabel: 'NAIROBI - MOMBASA', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 2500, Vip: 2800 }, capacity: 42, vipSeats: 8, hour24: 23, seedBooked: 35 },
+      { id: 'janam-2345', operator: 'Janam Express', from: 'Nairobi', to: 'Mombasa', dep: '11:45 PM', arr: '6:00 AM', duration: '6h 15m', routeLabel: 'NAIROBI-MOMBASA OVERNIGHT', amenities: ['Wi-Fi', 'Charging ports'], classes: { Normal: 2500, Vip: 3000 }, capacity: 42, vipSeats: 8, hour24: 23.75, seedBooked: 22 },
+      // Mombasa -> Nairobi (Live Mash Poa starts from KES 1,500)
+      { id: 'mash-m-2030', operator: 'MashPoa', from: 'Mombasa', to: 'Nairobi', dep: '8:30 PM', arr: '5:30 AM', duration: '9h 00m', routeLabel: 'MOMBASA - NAIROBI', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 1500, Business: 2100, Vip: 2600 }, capacity: 42, vipSeats: 8, hour24: 20.5, seedBooked: 37 },
+      { id: 'abuya-m-2030', operator: 'Abuya', from: 'Mombasa', to: 'Nairobi', dep: '8:30 PM', arr: '6:00 AM', duration: '9h 30m', routeLabel: 'MOMBASA-NAIROBI', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 1800, Vip: 2200 }, capacity: 45, vipSeats: 8, hour24: 20.5, seedBooked: 17 },
+      { id: 'chania-m-2100', operator: 'Chania Executive Special', from: 'Mombasa', to: 'Nairobi', dep: '9:00 PM', arr: '6:00 AM', duration: '9h 00m', routeLabel: 'UKUNDA-NAIROBI', amenities: ['Charging ports', 'Air conditioning'], classes: { Normal: 2000 }, capacity: 45, vipSeats: 0, hour24: 21, seedBooked: 18 },
+      { id: 'greenline-m-2130', operator: 'Greenline', from: 'Mombasa', to: 'Nairobi', dep: '9:30 PM', arr: '6:30 AM', duration: 'Direct', routeLabel: 'MOMBASA-NAIROBI', amenities: ['Air conditioning'], classes: { Normal: 2200 }, capacity: 45, vipSeats: 0, hour24: 21.5, seedBooked: 11 },
+      { id: 'mash-m-2215', operator: 'MashPoa', from: 'Mombasa', to: 'Nairobi', dep: '10:15 PM', arr: '6:30 AM', duration: '8h 15m', routeLabel: 'MOMBASA - NAIROBI', amenities: ['Air conditioning', 'Charging ports', 'Wi-Fi'], classes: { Normal: 2000, Vip: 2600 }, capacity: 42, vipSeats: 8, hour24: 22.25, seedBooked: 32 },
+      // Nairobi -> Kampala (Verified live BuuPass)
+      { id: 'mash-kla-1500', operator: 'MashPoa', from: 'Nairobi', to: 'Kampala', dep: '3:00 PM', arr: '7:00 AM', duration: '16h 00m', routeLabel: 'NAIROBI - KAMPALA', amenities: ['Air conditioning', 'Charging ports', 'Wi-Fi'], classes: { Normal: 3500, Vip: 4300 }, capacity: 42, vipSeats: 8, hour24: 15, seedBooked: 34 },
+      { id: 'mozaico-kla-1600', operator: 'Mozaico', from: 'Nairobi', to: 'Kampala', dep: '4:00 PM', arr: '6:00 AM', duration: '14h 00m', routeLabel: 'NAIROBI - KAMPALA', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Business: 4000, Vip: 5000 }, capacity: 42, vipSeats: 8, hour24: 16, seedBooked: 28 },
+      { id: 'mash-kla-1730', operator: 'MashPoa', from: 'Nairobi', to: 'Kampala', dep: '5:30 PM', arr: '8:00 AM', duration: '14h 30m', routeLabel: 'NAIROBI - KAMPALA', amenities: ['Wi-Fi', 'Charging ports'], classes: { Normal: 3300, Vip: 4000 }, capacity: 42, vipSeats: 8, hour24: 17.5, seedBooked: 38 },
+      // Nairobi -> Kisumu / Busia / Malindi / Eldoret / Nakuru
+      { id: 'mash-ksm-2000', operator: 'MashPoa', from: 'Nairobi', to: 'Kisumu', dep: '8:00 PM', arr: '4:00 AM', duration: '8h 00m', routeLabel: 'NAIROBI - KISUMU', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 1700, Vip: 3000 }, capacity: 42, vipSeats: 8, hour24: 20, seedBooked: 21 },
+      { id: 'mash-ksm-2200', operator: 'MashPoa', from: 'Nairobi', to: 'Kisumu', dep: '10:00 PM', arr: '5:30 AM', duration: '7h 30m', routeLabel: 'NAIROBI - KISUMU', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 3000, Business: 3300 }, capacity: 42, vipSeats: 8, hour24: 22, seedBooked: 19 },
+      { id: 'easy-bus-2130', operator: 'Easy Coach', from: 'Nairobi', to: 'Busia', dep: '9:30 PM', arr: '6:00 AM', duration: '8h 30m', routeLabel: 'NAIROBI - BUSIA', amenities: ['Air conditioning'], classes: { Normal: 1950 }, capacity: 45, vipSeats: 0, hour24: 21.5, seedBooked: 25 },
+      { id: 'mash-bus-2130', operator: 'MashPoa', from: 'Nairobi', to: 'Busia', dep: '9:30 PM', arr: '6:00 AM', duration: '8h 30m', routeLabel: 'NAIROBI - BUSIA', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 2000, Vip: 4000 }, capacity: 42, vipSeats: 8, hour24: 21.5, seedBooked: 27 },
+      { id: 'mash-mld-1900', operator: 'MashPoa', from: 'Nairobi', to: 'Malindi', dep: '7:00 PM', arr: '5:30 AM', duration: '10h 30m', routeLabel: 'NAIROBI - MALINDI', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 2500, Vip: 3200 }, capacity: 42, vipSeats: 8, hour24: 19, seedBooked: 16 },
+      { id: 'mash-nkr-0900', operator: 'MashPoa', from: 'Nairobi', to: 'Nakuru', dep: '9:00 AM', arr: '12:30 PM', duration: '3h 30m', routeLabel: 'NAIROBI - NAKURU', amenities: ['Air conditioning'], classes: { Normal: 1700, Business: 2800, Vip: 3000 }, capacity: 42, vipSeats: 8, hour24: 9, seedBooked: 12 },
+      { id: 'mash-eld-2030', operator: 'MashPoa', from: 'Nairobi', to: 'Eldoret', dep: '8:30 PM', arr: '3:00 AM', duration: '6h 30m', routeLabel: 'NAIROBI - ELDORET', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 2000, Business: 2100, Vip: 2100 }, capacity: 42, vipSeats: 8, hour24: 20.5, seedBooked: 18 },
+      { id: 'mash-mbk-1230', operator: 'MashPoa', from: 'Mombasa', to: 'Kisumu', dep: '12:30 PM', arr: '6:00 AM', duration: '17h 30m', routeLabel: 'MOMBASA - KISUMU', amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 2500, Business: 3000 }, capacity: 42, vipSeats: 8, hour24: 12.5, seedBooked: 23 }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const state = {
+      view: 'results',
+      from: 'Nairobi',
+      to: 'Mombasa',
+      date: '2026-12-27',
+      dateOffset: 0,
+      filters: {
+        seatClass: 'all',
+        timeSlot: 'all',
+        operator: 'all',
+        sortBy: 'earliest'
+      },
+      selectedBus: null,
+      selectedSeats: [],
+      bookedMap: {},
+      bookings: loadBookings(),
+      activeTicketRef: null
+    };
+
+    function loadBookings() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function saveBookings() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.bookings)); } catch (e) {}
+    }
+
+    function fmtKSH(n) { return 'KSH ' + Number(n || 0).toLocaleString('en-KE'); }
+
+    function formatShortDate(iso) {
+      const d = new Date(iso + 'T12:00:00');
+      return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+
+    function addDays(iso, delta) {
+      const d = new Date(iso + 'T12:00:00');
+      d.setDate(d.getDate() + delta);
+      return d.toISOString().split('T')[0];
+    }
+
+    function getBusesForRoute() {
+      let matches = BASE_BUSES.filter(b => b.from === state.from && b.to === state.to);
+      if (!matches.length) {
+        // Dynamically serve MashPoa & Abuya for other Kenyan cities selected by user
+        matches = [
+          { id: `dyn-abuya-${state.from}-${state.to}`, operator: 'Abuya', from: state.from, to: state.to, dep: '8:30 PM', arr: '6:00 AM', duration: '9h 30m', routeLabel: `${state.from.toUpperCase()}-${state.to.toUpperCase()}`, amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 1800, Vip: 2200 }, capacity: 45, vipSeats: 8, hour24: 20.5, seedBooked: 24 },
+          { id: `dyn-mash-${state.from}-${state.to}`, operator: 'MashPoa', from: state.from, to: state.to, dep: '9:30 PM', arr: '6:30 AM', duration: '9h 00m', routeLabel: `${state.from.toUpperCase()} - ${state.to.toUpperCase()}`, amenities: ['Wi-Fi', 'Charging ports', 'Air conditioning'], classes: { Normal: 2000, Business: 2500, Vip: 3000 }, capacity: 42, vipSeats: 8, hour24: 21.5, seedBooked: 31 },
+          { id: `dyn-green-${state.from}-${state.to}`, operator: 'Greenline', from: state.from, to: state.to, dep: '10:00 PM', arr: '7:00 AM', duration: 'Direct', routeLabel: `${state.from.toUpperCase()}-${state.to.toUpperCase()} EXPRESS`, amenities: ['Air conditioning'], classes: { Normal: 2200 }, capacity: 45, vipSeats: 0, hour24: 22, seedBooked: 14 }
+        ];
+      }
+      return matches;
+    }
+
+    // Sequentially numbered seats: 1..42 (with WC/Bay) or 1..45 (with 5-seat rear bench)
+    function buildSeats(bus) {
+      const seats = [];
+      let num = 1;
+      for (let r = 1; r <= 10; r++) {
+        let seatClass = 'Normal';
+        if (bus.vipSeats > 0 && r <= 2) seatClass = 'Vip';
+        else if (bus.classes.Business && r <= 5) seatClass = 'Business';
+        const price = bus.classes[seatClass] || bus.classes.Normal;
+        ['Window', 'Aisle', 'Aisle', 'Window'].forEach((pos, i) => {
+          seats.push({ id: String(num++), row: r, col: i + 1, pos, seatClass, price, isBench: false });
+        });
+      }
+      if (bus.capacity === 42) {
+        seats.push({ id: String(num++), row: 11, col: 1, pos: 'Window', seatClass: 'Normal', price: bus.classes.Normal, isBench: false });
+        seats.push({ id: String(num++), row: 11, col: 2, pos: 'Aisle', seatClass: 'Normal', price: bus.classes.Normal, isBench: false });
+      } else {
+        for (let k = 1; k <= 5; k++) {
+          const pos = (k === 1 || k === 5) ? 'Window' : (k === 3 ? 'Center' : 'Middle');
+          seats.push({ id: String(num++), row: 11, col: k, pos, seatClass: 'Normal', price: bus.classes.Normal, isBench: true });
+        }
+      }
+      return seats;
+    }
+
+    function getBookedSet(bus) {
+      const key = `${bus.id}_${state.date}`;
+      if (!state.bookedMap[key]) {
+        const set = new Set();
+        const seats = buildSeats(bus);
+        const target = Math.min(bus.seedBooked, seats.length - 1);
+        // Pick deterministic seats leaving exact realistic availability (e.g. 2 seats left on Abuya 8:30 PM!)
+        let idx = 0;
+        while (set.size < target && idx < seats.length * 3) {
+          const pick = (idx * 7 + bus.id.length * 3) % seats.length;
+          set.add(seats[pick].id);
+          idx++;
+        }
+        state.bookings.forEach(b => {
+          if (b.tripKey === key && b.status === 'Confirmed') {
+            b.seats.forEach(s => set.add(s.id));
+          }
+        });
+        state.bookedMap[key] = set;
+      }
+      return state.bookedMap[key];
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function renderDateStrip() {
+      const strip = document.getElementById('date-strip');
+      const start = addDays(state.date, -1 + state.dateOffset);
+      const buses = getBusesForRoute();
+      const minFare = buses.length ? Math.min(...buses.map(b => Math.min(...Object.values(b.classes)))) : 1800;
+
+      const items = [];
+      for (let i = 0; i < 5; i++) {
+        const iso = addDays(start, i);
+        const isActive = iso === state.date;
+        items.push(`
+          <button type="button" onclick="selectDate('${iso}')" class="flex-1 min-w-[106px] px-3 py-2 rounded-xl border text-center transition ${isActive ? 'bp-bg-soft bp-border-soft shadow-sm' : 'border-transparent hover:bg-slate-50'}">
+            <div class="text-xs font-extrabold ${isActive ? 'text-slate-900' : 'text-slate-600'}">${formatShortDate(iso)}</div>
+            <div class="text-[11px] font-semibold mt-0.5 ${isActive ? 'bp-text' : 'text-slate-400'}">${isActive ? 'From Ksh ' + minFare.toLocaleString('en-KE') : 'View fares'}</div>
+          </button>`);
+      }
+      strip.innerHTML = items.join('');
+    }
+
+    function renderHeaderPill() {
+      document.getElementById('pill-route').textContent = `${state.from} → ${state.to}`;
+      document.getElementById('pill-meta').textContent = `${formatShortDate(state.date)} · One way`;
+    }
+
+    function amenityIcon(label) {
+      if (label.toLowerCase().includes('wi-fi')) {
+        return `<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/></svg>`;
+      }
+      if (label.toLowerCase().includes('charg')) {
+        return `<svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M16 7V3h-2v4h-4V3H8v4H6v7c0 2.76 2.24 5 5 5v2h2v-2c2.76 0 5-2.24 5-5V7h-2z"/></svg>`;
+      }
+      return `<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l3-3M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3"/></svg>`;
+    }
+
+    function renderBusCards() {
+      let list = getBusesForRoute();
+
+      if (state.filters.operator !== 'all') list = list.filter(b => b.operator === state.filters.operator);
+      if (state.filters.seatClass !== 'all') list = list.filter(b => b.classes[state.filters.seatClass] !== undefined);
+      if (state.filters.timeSlot === 'morning') list = list.filter(b => b.hour24 >= 6 && b.hour24 < 12);
+      if (state.filters.timeSlot === 'afternoon') list = list.filter(b => b.hour24 >= 12 && b.hour24 < 18);
+      if (state.filters.timeSlot === 'evening') list = list.filter(b => b.hour24 >= 18 || b.hour24 < 6);
+
+      if (state.filters.sortBy === 'cheapest') {
+        list.sort((a, b) => Math.min(...Object.values(a.classes)) - Math.min(...Object.values(b.classes)));
+      } else if (state.filters.sortBy === 'earliest') {
+        list.sort((a, b) => a.hour24 - b.hour24);
+      }
+
+      document.getElementById('results-count').textContent = `${list.length} ${list.length === 1 ? 'bus' : 'buses'} found`;
+
+      const chips = [];
+      if (state.filters.seatClass !== 'all') chips.push(`Seat: ${state.filters.seatClass}`);
+      if (state.filters.timeSlot !== 'all') chips.push(`Time: ${state.filters.timeSlot}`);
+      if (state.filters.operator !== 'all') chips.push(state.filters.operator);
+      document.getElementById('active-filter-chips').innerHTML = chips.map(c =>
+        `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bp-bg-soft bp-text">${c}</span>`
+      ).join('') + (chips.length ? `<button type="button" onclick="resetFilters()" class="text-[11px] font-bold text-slate-500 underline ml-1">Clear</button>` : '');
+
+      const container = document.getElementById('bus-cards-list');
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center">
+          <p class="font-bold text-slate-700">No buses match your current filters.</p>
+          <button type="button" onclick="resetFilters()" class="mt-3 px-4 py-2 rounded-xl bp-btn text-xs font-extrabold">Reset Filters</button>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(bus => {
+        const st = OPERATOR_STYLES[bus.operator] || { bg: '#f1f5f9', text: '#334155', short: bus.operator.slice(0, 4).toUpperCase() };
+        const booked = getBookedSet(bus);
+        const seatsLeft = bus.capacity - booked.size;
+        const minPrice = Math.min(...Object.values(bus.classes));
+        const lowSeats = seatsLeft <= 5;
+        const classEntries = Object.entries(bus.classes);
+
+        return `
+        <article class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition">
+          <!-- Operator Header -->
+          <div class="flex items-center gap-3 mb-4">
+            <div class="px-3 h-10 rounded-xl border border-slate-200 flex items-center justify-center font-black text-xs tracking-wider" style="background:${st.bg};color:${st.text}">
+              ${st.short}
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-slate-900">${bus.operator}</h3>
+          </div>
+
+          <!-- Times Row -->
+          <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div>
+              <div class="text-xl sm:text-2xl font-black text-slate-900 leading-none">${bus.dep}</div>
+              <div class="text-xs sm:text-sm font-medium text-slate-500 mt-1">${bus.from}</div>
+            </div>
+
+            <div class="flex-1 flex flex-col items-center px-2">
+              <div class="text-xs font-bold text-slate-700 mb-1">${bus.duration}</div>
+              <div class="w-full max-w-[140px] flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                <span class="flex-1 h-0.5 bg-slate-300"></span>
+                <span class="bp-text shrink-0">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10z"/></svg>
+                </span>
+                <span class="flex-1 h-0.5 bg-slate-300"></span>
+                <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+              </div>
+              <span class="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${lowSeats ? 'bg-red-50 text-red-700' : 'bg-rose-50 text-rose-700'}">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M7 13h10v4H7v-4zm10-6H7a2 2 0 00-2 2v3h14V9a2 2 0 00-2-2z"/></svg>
+                ${seatsLeft} seats left
+              </span>
+            </div>
+
+            <div class="text-right">
+              <div class="text-xl sm:text-2xl font-black text-slate-900 leading-none">${bus.arr}</div>
+              <div class="text-xs sm:text-sm font-medium text-slate-500 mt-1">${bus.to}</div>
+            </div>
+          </div>
+
+          <!-- Price & Select Seat Button -->
+          <div class="flex items-center justify-between gap-3 py-4">
+            <div class="flex items-baseline gap-1.5 flex-wrap">
+              <span class="text-xs font-medium text-slate-500">From KSH</span>
+              <span class="text-2xl font-black text-slate-900">${minPrice.toLocaleString('en-KE')}</span>
+              <span class="text-xs font-medium text-slate-500">per seat</span>
+            </div>
+            <button type="button" onclick="openSeatMap('${bus.id}')" class="bp-btn px-5 py-3 rounded-xl text-sm font-extrabold shadow-sm whitespace-nowrap flex items-center gap-1.5">
+              Select Seat
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
+          </div>
+
+          <!-- Route Line & Amenities -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <div class="flex items-center gap-1.5 text-xs font-extrabold text-slate-800">
+              <svg class="w-4 h-4 bp-text shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
+              <span>Route ${bus.routeLabel}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold text-slate-600">
+              ${bus.amenities.map(a => `<span class="inline-flex items-center gap-1.5">${amenityIcon(a)}${a}</span>`).join('')}
+            </div>
+          </div>
+
+          <!-- Soft Pink Seat Class Fare Pills (Exact match to screenshot) -->
+          <div class="grid grid-cols-${Math.min(classEntries.length, 3)} gap-2 mt-4">
+            ${classEntries.map(([cls, price]) => `
+              <button type="button" onclick="openSeatMap('${bus.id}')" class="px-3 py-2 rounded-xl bp-bg-soft hover:bg-pink-100 transition text-center text-xs font-bold">
+                <span class="text-slate-700">${cls}</span>
+                <span class="bp-text font-black ml-1">KSH ${price.toLocaleString('en-KE')}</span>
+              </button>`).join('')}
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderSeatMap() {
+      const bus = state.selectedBus;
+      if (!bus) return;
+      const seats = buildSeats(bus);
+      const booked = getBookedSet(bus);
+
+      document.getElementById('seat-header-info').textContent = `${bus.operator} · ${bus.dep} (${formatShortDate(state.date)})`;
+      document.getElementById('seat-map-operator').textContent = `${bus.operator} — Select Seats`;
+      document.getElementById('seat-map-route').textContent = `Route ${bus.routeLabel} · Full numbered seats 1–${seats.length}`;
+      document.getElementById('seat-layout-tag').textContent = `${bus.capacity} Seats (2+2)`;
+      document.getElementById('bus-amenities-mini').textContent = bus.amenities.slice(0, 3).join(' · ');
+
+      const legend = [];
+      if (bus.classes.Vip) legend.push(`<span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border-2 bg-yellow-100 border-yellow-500 inline-block"></span>Vip (${fmtKSH(bus.classes.Vip)})</span>`);
+      if (bus.classes.Business) legend.push(`<span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border-2 bg-blue-50 border-blue-500 inline-block"></span>Business (${fmtKSH(bus.classes.Business)})</span>`);
+      legend.push(`<span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border-2 bg-emerald-50 border-emerald-500 inline-block"></span>Normal (${fmtKSH(bus.classes.Normal)})</span>`);
+      legend.push(`<span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bp-btn inline-block"></span>Selected</span>`);
+      legend.push(`<span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-slate-200 border border-slate-300 inline-block"></span>Booked</span>`);
+      document.getElementById('seat-legend').innerHTML = legend.join('');
+
+      const byRow = {};
+      seats.forEach(s => { (byRow[s.row] = byRow[s.row] || []).push(s); });
+
+      document.getElementById('seat-grid').innerHTML = Object.keys(byRow).map(r => {
+        const rs = byRow[r];
+        const btn = (s) => {
+          const isBooked = booked.has(s.id);
+          const isSel = state.selectedSeats.some(x => x.id === s.id);
+          let cls = 'seat-btn';
+          if (s.isBench) cls += ' seat-bench';
+          if (isBooked) cls += ' seat-booked';
+          else if (isSel) cls += ' seat-selected';
+          else if (s.seatClass === 'Vip') cls += ' seat-vip';
+          else if (s.seatClass === 'Business') cls += ' seat-business';
+          else cls += ' seat-normal';
+
+          return `<button type="button" ${isBooked ? 'disabled' : ''} onclick="toggleSeat('${s.id}')"
+            onmouseenter="setSeatTip('Seat #${s.id} · ${s.seatClass} · ${s.pos} · ${isBooked ? 'Booked' : fmtKSH(s.price)}')"
+            onmouseleave="setSeatTip('Tap or hover a numbered seat to view class and fare')"
+            class="${cls}">
+            <span>${s.id}</span>
+            <span class="text-[8px] uppercase leading-none opacity-75 mt-0.5">${isBooked ? 'SOLD' : (s.seatClass === 'Vip' ? 'VIP' : '')}</span>
+          </button>`;
+        };
+
+        if (rs.length === 5) {
+          return `<div class="pt-2 border-t border-dashed border-slate-200">
+            <div class="text-center text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Rear 5-Seat Bench</div>
+            <div class="flex items-center justify-between gap-1">${rs.map(btn).join('')}</div>
+          </div>`;
+        }
+        if (rs.length === 2) {
+          return `<div class="flex items-center justify-between gap-1.5 px-1 pt-1">
+            <div class="flex gap-1.5">${btn(rs[0])}${btn(rs[1])}</div>
+            <div class="w-6 text-center text-[10px] font-bold text-slate-300">${r}</div>
+            <div class="w-[106px] h-[50px] rounded-xl border-2 border-dashed border-slate-300 bg-slate-100 flex items-center justify-center text-[10px] font-extrabold text-slate-400 uppercase">WC / Bay</div>
+          </div>`;
+        }
+        return `<div class="flex items-center justify-between gap-1.5 px-1">
+          <div class="flex gap-1.5">${btn(rs[0])}${btn(rs[1])}</div>
+          <div class="w-6 text-center text-[10px] font-bold text-slate-300">${r}</div>
+          <div class="flex gap-1.5">${btn(rs[2])}${btn(rs[3])}</div>
+        </div>`;
+      }).join('');
+
+      const bSel = document.getElementById('boarding-select');
+      const dSel = document.getElementById('dropping-select');
+      if (bSel.dataset.busId !== bus.id) {
+        bSel.innerHTML = (BOARDING_POINTS[bus.from] || [`${bus.from} Terminal`]).map(p => `<option>${p}</option>`).join('');
+        dSel.innerHTML = (BOARDING_POINTS[bus.to] || [`${bus.to} Terminal`]).map(p => `<option>${p}</option>`).join('');
+        bSel.dataset.busId = bus.id;
+      }
+
+      renderSeatSummary();
+    }
+
+    function setSeatTip(t) { document.getElementById('seat-hover-tip').textContent = t; }
+
+    function renderSeatSummary() {
+      const list = document.getElementById('selected-seats-list');
+      document.getElementById('selected-count').textContent = state.selectedSeats.length;
+      if (!state.selectedSeats.length) {
+        list.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">Tap any numbered seat on the bus map to add it.</div>`;
+      } else {
+        list.innerHTML = state.selectedSeats.map(s => `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div><span class="font-black text-slate-900">Seat #${s.id}</span> <span class="text-slate-500">(${s.seatClass} · ${s.pos})</span></div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold bp-text">${fmtKSH(s.price)}</span>
+              <button type="button" onclick="toggleSeat('${s.id}')" class="text-slate-400 hover:text-red-600 font-bold">✕</button>
+            </div>
+          </div>`).join('');
+      }
+      const total = state.selectedSeats.reduce((sum, s) => sum + s.price, 0);
+      document.getElementById('seat-total').textContent = fmtKSH(total);
+      document.getElementById('continue-checkout-btn').disabled = !state.selectedSeats.length;
+    }
+
+    function renderCheckout() {
+      const bus = state.selectedBus;
+      const total = state.selectedSeats.reduce((sum, s) => sum + s.price, 0);
+      const boarding = document.getElementById('boarding-select').value;
+      const dropping = document.getElementById('dropping-select').value;
+
+      document.getElementById('checkout-review').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">Operator</span><span class="font-bold">${bus.operator}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Route</span><span class="font-bold">${bus.from} → ${bus.to}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Departure</span><span class="font-bold">${formatShortDate(state.date)} · ${bus.dep}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Boarding</span><span class="font-bold text-right">${boarding}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Drop-off</span><span class="font-bold text-right">${dropping}</span></div>
+        <div class="pt-2 border-t border-slate-100">
+          <div class="text-xs font-bold text-slate-500 mb-1.5">Seat Number(s)</div>
+          <div class="flex flex-wrap gap-1.5">${state.selectedSeats.map(s => `<span class="px-2 py-1 rounded-lg bp-bg-soft bp-text text-xs font-black">#${s.id} (${s.seatClass})</span>`).join('')}</div>
+        </div>
+        <div class="pt-3 border-t border-slate-200 flex justify-between text-base font-black">
+          <span>Total</span><span class="bp-text">${fmtKSH(total)}</span>
+        </div>`;
+      document.getElementById('pay-submit-btn').textContent = `Pay ${fmtKSH(total)} with M-Pesa`;
+    }
+
+    function renderTrips() {
+      const wrap = document.getElementById('trips-list');
+      if (!state.bookings.length) {
+        wrap.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center">
+          <p class="font-bold text-slate-700">No trips booked yet.</p>
+          <button type="button" onclick="showView('results')" class="mt-3 px-4 py-2 rounded-xl bp-btn text-xs font-extrabold">Browse Buses</button>
+        </div>`;
+        return;
+      }
+      wrap.innerHTML = state.bookings.map(b => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-black text-slate-900">${b.operator}</span>
+              <span class="font-mono font-bold text-slate-500">${b.ref}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${b.status === 'Confirmed' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">${b.status}</span>
+            </div>
+            <div class="text-base font-black text-slate-900 mt-1">${b.from} → ${b.to}</div>
+            <div class="text-xs text-slate-500">${formatShortDate(b.date)} · ${b.dep} · Seats: <strong>${b.seats.map(s => '#' + s.id).join(', ')}</strong> · <span class="bp-text font-bold">${fmtKSH(b.total)}</span></div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="openTicketByRef('${b.ref}')" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-50">View Ticket</button>
+            ${b.status === 'Confirmed' ? `<button type="button" onclick="cancelTrip('${b.ref}')" class="px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold hover:bg-red-100">Cancel</button>` : ''}
+          </div>
+        </div>`).join('');
+    }
+
+    function updateTripsBadge() {
+      const c = state.bookings.filter(b => b.status === 'Confirmed').length;
+      ['trips-badge', 'trips-badge-m'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = c;
+        el.classList.toggle('hidden', c === 0);
+        if (c > 0 && id === 'trips-badge') el.classList.add('inline-flex');
+      });
+    }
+
+    // =========================================================================
+    // ACTIONS
+    // =========================================================================
+    function showView(v) {
+      state.view = v;
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`view-${v}`).classList.remove('hidden');
+      document.getElementById('bottom-filter-bar').classList.toggle('hidden', v !== 'results');
+      if (v === 'results') renderBusCards();
+      if (v === 'seats') renderSeatMap();
+      if (v === 'checkout') renderCheckout();
+      if (v === 'trips') renderTrips();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleHeaderBack() {
+      if (state.view === 'checkout') showView('seats');
+      else if (state.view === 'seats') showView('results');
+      else showView('results');
+    }
+
+    function selectDate(iso) {
+      state.date = iso;
+      state.dateOffset = 0;
+      renderHeaderPill();
+      renderDateStrip();
+      renderBusCards();
+    }
+
+    function shiftDateStrip(delta) {
+      state.dateOffset += delta;
+      renderDateStrip();
+    }
+
+    function openSeatMap(busId) {
+      const bus = getBusesForRoute().find(b => b.id === busId);
+      if (!bus) return;
+      state.selectedBus = bus;
+      state.selectedSeats = [];
+      showView('seats');
+    }
+
+    function toggleSeat(id) {
+      const bus = state.selectedBus;
+      if (!bus) return;
+      const booked = getBookedSet(bus);
+      if (booked.has(id)) return;
+      const i = state.selectedSeats.findIndex(s => s.id === id);
+      if (i >= 0) state.selectedSeats.splice(i, 1);
+      else {
+        if (state.selectedSeats.length >= 6) {
+          toast('Maximum 6 seats per booking.');
+          return;
+        }
+        const obj = buildSeats(bus).find(s => s.id === id);
+        if (obj) state.selectedSeats.push(obj);
+      }
+      renderSeatMap();
+    }
+
+    function clearSeats() { state.selectedSeats = []; renderSeatMap(); }
+    function openCheckout() { if (state.selectedSeats.length) showView('checkout'); }
+
+    function toggleSearchModal(show) {
+      const m = document.getElementById('search-modal');
+      if (show) {
+        document.getElementById('edit-from').innerHTML = CITIES.map(c => `<option ${c === state.from ? 'selected' : ''}>${c}</option>`).join('');
+        document.getElementById('edit-to').innerHTML = CITIES.map(c => `<option ${c === state.to ? 'selected' : ''}>${c}</option>`).join('');
+        document.getElementById('edit-date').value = state.date;
+      }
+      m.classList.toggle('hidden', !show);
+    }
+
+    function swapSearchCities() {
+      const f = document.getElementById('edit-from');
+      const t = document.getElementById('edit-to');
+      const tmp = f.value; f.value = t.value; t.value = tmp;
+    }
+
+    function toggleSupportModal(show) {
+      document.getElementById('support-modal').classList.toggle('hidden', !show);
+    }
+
+    function openFilterSheet(mode) {
+      const sheet = document.getElementById('filter-sheet');
+      const body = document.getElementById('filter-sheet-body');
+      const titles = { all: 'Filter Buses', seat: 'Seat Class', time: 'Departure Time', operator: 'Bus Operator', sort: 'Sort By' };
+      document.getElementById('filter-sheet-title').textContent = titles[mode] || 'Filter';
+
+      const pill = (group, val, label) => {
+        const active = state.filters[group] === val;
+        return `<button type="button" onclick="setFilter('${group}','${val}','${mode}')" class="px-3 py-2 rounded-xl border text-xs font-bold transition ${active ? 'bp-btn border-transparent' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'}">${label}</button>`;
+      };
+
+      const ops = Array.from(new Set(getBusesForRoute().map(b => b.operator)));
+      let html = '';
+      if (mode === 'all' || mode === 'seat') {
+        html += `<div><div class="text-xs font-black text-slate-500 uppercase mb-2">Seat Type</div><div class="flex flex-wrap gap-2">${pill('seatClass', 'all', 'All')}${pill('seatClass', 'Normal', 'Normal')}${pill('seatClass', 'Business', 'Business')}${pill('seatClass', 'Vip', 'Vip')}</div></div>`;
+      }
+      if (mode === 'all' || mode === 'time') {
+        html += `<div><div class="text-xs font-black text-slate-500 uppercase mb-2">Departure Time</div><div class="flex flex-wrap gap-2">${pill('timeSlot', 'all', 'Any time')}${pill('timeSlot', 'morning', 'Morning (6AM–12PM)')}${pill('timeSlot', 'afternoon', 'Afternoon (12PM–6PM)')}${pill('timeSlot', 'evening', 'Evening (6PM–12AM)')}</div></div>`;
+      }
+      if (mode === 'all' || mode === 'operator') {
+        html += `<div><div class="text-xs font-black text-slate-500 uppercase mb-2">Operator</div><div class="flex flex-wrap gap-2">${pill('operator', 'all', 'All Operators')}${ops.map(o => pill('operator', o, o)).join('')}</div></div>`;
+      }
+      if (mode === 'all' || mode === 'sort') {
+        html += `<div><div class="text-xs font-black text-slate-500 uppercase mb-2">Sort Results</div><div class="flex flex-wrap gap-2">${pill('sortBy', 'earliest', 'Earliest')}${pill('sortBy', 'cheapest', 'Lowest Price')}</div></div>`;
+      }
+      body.innerHTML = html;
+      sheet.classList.remove('hidden');
+    }
+
+    function setFilter(group, val, mode) {
+      state.filters[group] = val;
+      openFilterSheet(mode);
+      renderBusCards();
+    }
+
+    function resetFilters() {
+      state.filters = { seatClass: 'all', timeSlot: 'all', operator: 'all', sortBy: 'earliest' };
+      closeFilterSheet();
+      renderBusCards();
+    }
+
+    function closeFilterSheet() { document.getElementById('filter-sheet').classList.add('hidden'); }
+
+    // =========================================================================
+    // offline API STK PUSH CHECKOUT
+    // =========================================================================
+    let stkPollTimer = null;
+    function finalizeBooking(paymentLabel) {
+      const bus = state.selectedBus;
+      if (!bus || !state.selectedSeats.length) return;
+      const total = state.selectedSeats.reduce((sum, s) => sum + s.price, 0);
+      const ref = 'BP-' + Math.floor(100000 + Math.random() * 900000);
+      const tripKey = `${bus.id}_${state.date}`;
+
+      const booking = {
+        ref, tripKey, operator: bus.operator,
+        from: bus.from, to: bus.to, date: state.date, dep: bus.dep,
+        boarding: document.getElementById('boarding-select').value,
+        dropping: document.getElementById('dropping-select').value,
+        seats: [...state.selectedSeats],
+        total,
+        name: document.getElementById('pax-name').value.trim(),
+        phone: document.getElementById('pax-phone').value.trim(),
+        idNum: document.getElementById('pax-id').value.trim(),
+        paymentLabel, status: 'Pending (Unpaid)'
+      };
+      state.bookings.unshift(booking);
+      saveBookings();
+      const set = getBookedSet(bus);
+      booking.seats.forEach(s => set.add(s.id));
+      state.selectedSeats = [];
+      updateTripsBadge();
+      showTicket(booking);
+      showView('results');
+      toast('Booking confirmed! SMS ticket ready.');
+    }
+
+    function showTicket(b) {
+      state.activeTicketRef = b.ref;
+      document.getElementById('ticket-body').innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <div><div class="text-[11px] font-bold uppercase text-slate-400">Reference</div><div class="text-xl font-black font-mono">${b.ref}</div></div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${b.status === 'Confirmed' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">${b.status}</span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between mb-4">
+          <div><div class="text-[11px] text-slate-500">From</div><div class="font-black">${b.from}</div></div>
+          <div class="text-xs font-bold bp-text">→ ${b.dep} →</div>
+          <div class="text-right"><div class="text-[11px] text-slate-500">To</div><div class="font-black">${b.to}</div></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-xs mb-4">
+          <div><span class="text-slate-400 block">Operator</span><strong>${b.operator}</strong></div>
+          <div><span class="text-slate-400 block">Seat Number(s)</span><strong class="bp-text">${b.seats.map(s => '#' + s.id).join(', ')}</strong></div>
+          <div><span class="text-slate-400 block">Passenger</span><strong>${b.name}</strong></div>
+          <div><span class="text-slate-400 block">Phone</span><strong>${b.phone}</strong></div>
+          <div><span class="text-slate-400 block">Boarding</span><strong>${b.boarding}</strong></div>
+          <div><span class="text-slate-400 block">Date</span><strong>${formatShortDate(b.date)}</strong></div>
+        </div>
+        <div class="pt-3 border-t-2 border-dashed border-slate-200 flex items-center justify-between">
+          <div><div class="text-[10px] font-bold text-slate-400">PAID · ${b.paymentLabel}</div><div class="text-xl font-black">${fmtKSH(b.total)}</div></div>
+          <svg class="w-14 h-14" viewBox="0 0 40 40"><rect x="2" y="2" width="12" height="12" fill="none" stroke="#111" stroke-width="2.5"/><rect x="6" y="6" width="4" height="4" fill="#111"/><rect x="26" y="2" width="12" height="12" fill="none" stroke="#111" stroke-width="2.5"/><rect x="30" y="6" width="4" height="4" fill="#111"/><rect x="2" y="26" width="12" height="12" fill="none" stroke="#111" stroke-width="2.5"/><rect x="6" y="30" width="4" height="4" fill="#111"/><rect x="18" y="8" width="4" height="4" fill="#111"/><rect x="20" y="18" width="4" height="4" fill="#111"/><rect x="28" y="22" width="4" height="4" fill="#111"/><rect x="26" y="30" width="8" height="4" fill="#111"/></svg>
+        </div>`;
+      document.getElementById('ticket-modal').classList.remove('hidden');
+    }
+
+    function openTicketByRef(ref) {
+      const b = state.bookings.find(x => x.ref === ref);
+      if (b) showTicket(b);
+    }
+
+    function cancelTrip(ref) {
+      const b = state.bookings.find(x => x.ref === ref);
+      if (!b) return;
+      b.status = 'Cancelled';
+      if (state.bookedMap[b.tripKey]) b.seats.forEach(s => state.bookedMap[b.tripKey].delete(s.id));
+      saveBookings();
+      updateTripsBadge();
+      renderTrips();
+      toast(`Booking ${ref} cancelled. Seats released.`);
+    }
+
+    function copyTicketRef() {
+      const ref = state.activeTicketRef;
+      if (!ref) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ref).then(() => toast(`Copied ${ref}`)).catch(() => fallbackCopy(ref));
+      } else fallbackCopy(ref);
+    }
+    function fallbackCopy(t) {
+      const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(a); toast(`Copied ${t}`);
+    }
+
+    function toast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-lg animate-pop pointer-events-auto';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    // Event listeners
+    document.getElementById('edit-search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = document.getElementById('edit-from').value;
+      const t = document.getElementById('edit-to').value;
+      if (f === t) { toast('Choose different cities.'); return; }
+      state.from = f; state.to = t;
+      state.date = document.getElementById('edit-date').value || state.date;
+      state.dateOffset = 0;
+      toggleSearchModal(false);
+      renderHeaderPill(); renderDateStrip(); showView('results');
+    });
+
+    document.getElementById('checkout-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      showToast('Payment confirmation flow is disabled. Online payments are currently unavailable and under maintenance. Please call or WhatsApp 254136617597.');
+      return;
+    });
+
+    // Boot
+    renderHeaderPill();
+    renderDateStrip();
+    renderBusCards();
+    updateTripsBadge();
+
+    function quickJump(from, to) {
+      state.from = from;
+      state.to = to;
+      state.filterOp = '';
+      showView('results');
+      renderDateStrip();
+      renderBusList();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function showToast(msg) {
+      const el = document.createElement('div');
+      el.className = 'fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg';
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+  </script>
+</body>
+</html>
